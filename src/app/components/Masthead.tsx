@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { Moon, Sun, Menu, X, Check } from "lucide-react";
 import { profile } from "../data";
 
 const nav = [
@@ -11,11 +12,13 @@ const nav = [
   { href: "#contact", label: "Contact" },
 ];
 
+// The three suits. `suit` is the body colour, `trim` the second colour, `mark` the spider emblem.
 const suits = [
-  { id: "crimson", name: "Crimson suit", a: "#e2231a", b: "#1d4ed8" },
-  { id: "cobalt", name: "Cobalt suit", a: "#1d4ed8", b: "#e2231a" },
-  { id: "noir", name: "Noir suit", a: "#111318", b: "#e2231a" },
-];
+  { id: "classic", name: "Classic", note: "Red & blue, the original", suit: "#e2231a", trim: "#1d4ed8", mark: "#111318" },
+  { id: "miles", name: "Miles", note: "Black suit, red web", suit: "#16161c", trim: "#e0141f", mark: "#e0141f" },
+  { id: "gwen", name: "Ghost-Spider", note: "White hood, pink & teal", suit: "#ffffff", trim: "#ff2e88", mark: "#13b6c0" },
+  { id: "venom", name: "Venom", note: "Symbiote black, white spider", suit: "#0a0a0c", trim: "#5a5a66", mark: "#f5f5f7" },
+] as const;
 
 // Writes the choice onto <html> (the CSS reads it) and remembers it for next visit.
 function applyChoice(attr: "theme" | "ink", value: string) {
@@ -25,15 +28,121 @@ function applyChoice(attr: "theme" | "ink", value: string) {
   } catch {}
 }
 
-function SuitSwatch({ a, b }: { a: string; b: string }) {
+/** Spider emblem: head, chest, tapered abdomen and eight bent legs. */
+function SpiderMark({ size = 22, color = "currentColor" }: { size?: number; color?: string }) {
   return (
-    <span className="block w-full h-full rounded-full overflow-hidden" style={{ background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }} />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d="M10.7 9.4 L6.6 5.6 L5.6 1.2" /><path d="M13.3 9.4 L17.4 5.6 L18.4 1.2" />
+        <path d="M10.2 11 L4.6 9.6 L1.8 5.4" /><path d="M13.8 11 L19.4 9.6 L22.2 5.4" />
+        <path d="M10.2 12.6 L4.8 14.8 L2.4 19.6" /><path d="M13.8 12.6 L19.2 14.8 L21.6 19.6" />
+        <path d="M10.9 14.2 L7.4 18.6 L6.8 22.8" /><path d="M13.1 14.2 L16.6 18.6 L17.2 22.8" />
+      </g>
+      <g fill={color}>
+        <ellipse cx="12" cy="7.4" rx="1.7" ry="1.9" />
+        <ellipse cx="12" cy="11.6" rx="2.3" ry="2.9" />
+        <path d="M12 13.6 C13.6 13.6 13.9 16.4 13.3 19.2 C12.9 21 12.4 22.4 12 22.8 C11.6 22.4 11.1 21 10.7 19.2 C10.1 16.4 10.4 13.6 12 13.6 Z" />
+      </g>
+    </svg>
+  );
+}
+
+function SuitBadge({ s, size = 34 }: { s: (typeof suits)[number]; size?: number }) {
+  return (
+    <span
+      className="grid place-items-center rounded-full shrink-0"
+      style={{
+        width: size,
+        height: size,
+        border: "2.5px solid #111318",
+        background: `linear-gradient(135deg, ${s.suit} 0 55%, ${s.trim} 55% 100%)`,
+      }}
+    >
+      <SpiderMark size={size * 0.62} color={s.mark} />
+    </span>
+  );
+}
+
+function SuitPicker({ ink, onPick }: { ink: string; onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Choose a Spider-suit theme"
+        title="Change suit"
+        className="spider-btn w-10 h-10 grid place-items-center cursor-pointer"
+      >
+        <SpiderMark size={24} />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="Spider-suit themes"
+          className="fixed left-4 right-4 top-[76px] p-3 z-50 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[264px]"
+          style={{ background: "var(--panel)", border: "3px solid var(--line)", boxShadow: "var(--shadow)", animation: "popIn .16s ease-out" }}
+        >
+          <p className="caps text-[0.78rem] faint px-1 pb-2">Suit up</p>
+          <div className="flex flex-col gap-2">
+            {suits.map((s) => {
+              const on = ink === s.id;
+              return (
+                <button
+                  key={s.id}
+                  role="menuitemradio"
+                  aria-checked={on}
+                  onClick={() => {
+                    onPick(s.id);
+                    setOpen(false);
+                  }}
+                  className="suit-opt flex items-center gap-3 text-left p-2 cursor-pointer"
+                  style={{
+                    border: "2.5px solid var(--line)",
+                    background: on ? "var(--panel-2)" : "var(--panel)",
+                    boxShadow: on ? "inset 0 0 0 2px var(--primary)" : "none",
+                    color: "var(--ink)",
+                  }}
+                >
+                  <SuitBadge s={s} />
+                  <span className="flex-1 leading-tight">
+                    <span className="caps block text-[0.95rem]">{s.name}</span>
+                    <span className="block text-[0.78rem] faint">{s.note}</span>
+                  </span>
+                  {on && <Check size={18} className="primary" aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
 export default function Masthead() {
   const [theme, setTheme] = useState("day");
-  const [ink, setInk] = useState("crimson");
+  const [ink, setInk] = useState("classic");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -41,7 +150,7 @@ export default function Masthead() {
     const root = document.documentElement;
     const t = setTimeout(() => {
       setTheme(root.dataset.theme || "day");
-      setInk(root.dataset.ink || "crimson");
+      setInk(root.dataset.ink || "classic");
     });
     return () => clearTimeout(t);
   }, []);
@@ -59,9 +168,12 @@ export default function Masthead() {
   return (
     <header className="sticky top-0 z-40" style={{ background: "var(--bg)", borderBottom: "3px solid var(--line)" }}>
       <div className="wrap flex items-center justify-between gap-4 h-[66px]">
-        <a href="#top" className="no-underline flex items-center gap-2" aria-label="Back to top">
-          <span className="comic text-[1.7rem] px-2 pt-1 pb-0.5" style={{ background: "var(--primary)", color: "var(--on-primary)", border: "3px solid var(--line)", boxShadow: "3px 3px 0 var(--line)" }}>
-            NA
+        <a href="#top" className="no-underline flex items-center gap-2" aria-label={`${profile.name}, back to top`}>
+          <span
+            className="block w-[46px] h-[46px] rounded-full overflow-hidden"
+            style={{ border: "3px solid var(--line)", boxShadow: "3px 3px 0 var(--primary)", background: "var(--primary)" }}
+          >
+            <Image src="/nitin-avatar.jpg" alt={profile.name} width={46} height={46} priority className="w-full h-full object-cover" />
           </span>
         </a>
 
@@ -74,24 +186,7 @@ export default function Masthead() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2" role="group" aria-label="Choose suit colours">
-            {suits.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => pickSuit(s.id)}
-                aria-pressed={ink === s.id}
-                aria-label={s.name}
-                title={s.name}
-                className="w-[24px] h-[24px] rounded-full cursor-pointer p-0"
-                style={{
-                  border: "2.5px solid var(--line)",
-                  boxShadow: ink === s.id ? "0 0 0 2.5px var(--yellow), 0 0 0 5px var(--line)" : "2px 2px 0 var(--line)",
-                }}
-              >
-                <SuitSwatch a={s.a} b={s.b} />
-              </button>
-            ))}
-          </div>
+          <SuitPicker ink={ink} onPick={pickSuit} />
           <button
             onClick={toggleTheme}
             className="w-10 h-10 grid place-items-center cursor-pointer"
@@ -124,24 +219,9 @@ export default function Masthead() {
                 {n.label}
               </a>
             ))}
-            <div className="flex items-center gap-3 pt-2">
-              <span className="caps text-sm faint">Suit:</span>
-              {suits.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => pickSuit(s.id)}
-                  aria-label={s.name}
-                  aria-pressed={ink === s.id}
-                  className="w-7 h-7 rounded-full p-0"
-                  style={{ border: "2.5px solid var(--line)", boxShadow: ink === s.id ? "0 0 0 2.5px var(--yellow)" : "none" }}
-                >
-                  <SuitSwatch a={s.a} b={s.b} />
-                </button>
-              ))}
-              <a href={profile.links.resume} target="_blank" rel="noreferrer" className="btn btn-yellow ml-auto !py-1.5 !px-3 !text-[0.85rem]">
-                Résumé
-              </a>
-            </div>
+            <a href={profile.links.resume} target="_blank" rel="noreferrer" className="btn btn-yellow self-start !py-1.5 !px-3 !text-[0.85rem] sm:hidden">
+              Résumé
+            </a>
           </nav>
         </div>
       )}

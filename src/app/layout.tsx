@@ -35,7 +35,7 @@ try {
   var t = localStorage.getItem('na-theme');
   var i = localStorage.getItem('na-ink');
   if (t !== 'day' && t !== 'night') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
-  if (i !== 'crimson' && i !== 'cobalt' && i !== 'noir') i = 'crimson';
+  if (['classic', 'miles', 'gwen', 'venom'].indexOf(i) < 0) i = 'classic';
   document.documentElement.dataset.theme = t;
   document.documentElement.dataset.ink = i;
 } catch (e) {}
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       data-theme="day"
-      data-ink="crimson"
+      data-ink="classic"
       suppressHydrationWarning
       className={`${comic.variable} ${body.variable} ${caps.variable} ${mono.variable}`}
     >
