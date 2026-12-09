@@ -129,7 +129,7 @@ export default function Hero() {
           </div>
 
           <div className="reveal" style={{ transitionDelay: "120ms" }}>
-            <div className="panel p-0 rotate-[1.2deg]" style={{ background: "#0b1230" }}>
+            <div className="panel p-0 rotate-[1.2deg]" style={{ background: "var(--term)", transition: "background-color .35s ease" }}>
               <div className="flex items-center justify-between px-4 py-2" style={{ borderBottom: "3px solid var(--line)", background: "var(--primary)" }}>
                 <span className="caps text-[0.85rem]" style={{ color: "var(--on-primary)" }}>The robot room</span>
                 <span className="flex gap-1.5">

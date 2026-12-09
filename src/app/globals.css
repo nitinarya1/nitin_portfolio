@@ -3,7 +3,7 @@
 /* ------------------------------------------------------------------
    Theme: web-slinger comic book. Thick ink outlines, halftone dots,
    hard offset shadows, red + blue with a pop of yellow.
-   data-theme = day | night      data-ink = crimson | cobalt | noir
+   data-theme = day | night      data-ink = classic | miles | gwen | venom
 ------------------------------------------------------------------- */
 :root {
   --bg: #f4f1ea;
@@ -20,12 +20,43 @@
   --secondary: var(--blue);
   --on-primary: #ffffff;
   --dot: rgba(29, 78, 216, 0.16);
+  --term: #0b1230;
   --shadow: 6px 6px 0 var(--line);
   --shadow-sm: 4px 4px 0 var(--line);
   color-scheme: light;
 }
-:root[data-ink="cobalt"] { --primary: #1d4ed8; --secondary: #e2231a; --dot: rgba(226, 35, 26, 0.14); }
-:root[data-ink="noir"]   { --primary: #111318; --secondary: #e2231a; --dot: rgba(17, 19, 24, 0.14); }
+
+/* Miles: black suit, red web, a splash of spray-paint */
+:root[data-ink="miles"] {
+  --bg: #eeebe6;
+  --panel-2: #fde4e4;
+  --primary: #e0141f;
+  --secondary: #16161c;
+  --dot: rgba(224, 20, 31, 0.13);
+  --term: #111116;
+}
+/* Ghost-Spider: white hood, hot pink and teal */
+:root[data-ink="gwen"] {
+  --bg: #fbf2f6;
+  --panel-2: #e3fbfb;
+  --primary: #ef1f7c;
+  --secondary: #0e97a2;
+  --dot: rgba(239, 31, 124, 0.13);
+  --term: #1d1230;
+}
+/* Venom: symbiote black, bone-white spider */
+:root[data-ink="venom"] {
+  --bg: #e7e7ea;
+  --panel-2: #ececf0;
+  --primary: #111114;
+  --secondary: #3a3a46;
+  --dot: rgba(17, 17, 20, 0.12);
+  --term: #0a0a0c;
+}
+:root[data-ink="venom"]:not([data-theme="night"]) .title-pop {
+  color: #f5f5f7;
+  text-shadow: 6px 6px 0 #111114, 9px 9px 0 #5a5a66;
+}
 
 :root[data-theme="night"] {
   --bg: #0b1230;
@@ -41,7 +72,55 @@
   --shadow-sm: 4px 4px 0 #000;
   color-scheme: dark;
 }
-:root[data-theme="night"][data-ink="noir"] { --primary: #e2231a; --secondary: #2f5bff; }
+:root[data-theme="night"][data-ink="miles"] {
+  --bg: #0d0d11;
+  --panel: #18181f;
+  --panel-2: #23232c;
+  --ink-soft: #d0d0da;
+  --ink-faint: #9a9aa8;
+  --line: #000;
+  --primary: #ec1c28;
+  --secondary: #8b5cf6;
+  --dot: rgba(236, 28, 40, 0.10);
+  --term: #07070a;
+}
+:root[data-theme="night"][data-ink="gwen"] {
+  --bg: #150f22;
+  --panel: #201735;
+  --panel-2: #2b1f47;
+  --ink-soft: #d9cfe8;
+  --ink-faint: #9d8fb8;
+  --line: #05030b;
+  --primary: #ff3d92;
+  --secondary: #14b3bd;
+  --term: #0d0818;
+}
+:root[data-theme="night"][data-ink="venom"] {
+  --bg: #070708;
+  --panel: #131316;
+  --panel-2: #1d1d22;
+  --ink-soft: #d4d4dc;
+  --ink-faint: #8e8e9a;
+  --line: #000;
+  --primary: #f2f2f5;
+  --on-primary: #0a0a0c;
+  --secondary: #3a3a46;
+  --dot: rgba(255, 255, 255, 0.06);
+  --term: #030304;
+}
+
+/* spider-suit picker button */
+.spider-btn {
+  border: 3px solid var(--line);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 3px 3px 0 var(--line);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .25s;
+}
+.spider-btn:hover { transform: translate(-1px, -1px) rotate(-8deg); box-shadow: 4px 4px 0 var(--line); }
+.spider-btn[aria-expanded="true"] { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
+.suit-opt { transition: transform .12s ease, background-color .15s; }
+.suit-opt:hover { transform: translateX(2px); background: var(--panel-2) !important; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 90px; }
 body {
