@@ -1,29 +1,27 @@
-import Navbar from "./components/Navbar";
-import HeroSection from "./components/HeroSection";
-import StartupsSection from "./components/StartupsSection";
-import ProjectsSection from "./components/ProjectsSection";
-import HireMeSection from "./components/HireMeSection";
-import ExperienceSection from "./components/ExperienceSection";
-import ImpactSection from "./components/ImpactSection";
-import ContactSection from "./components/ContactSection";
-import Footer from "./components/Footer";
-import CursorGlow from "./components/CursorGlow";
+import Masthead from "./components/Masthead";
+import Hero from "./components/Hero";
+import Experience from "./components/Experience";
+import Projects from "./components/Projects";
+import Skills from "./components/Skills";
+import Education from "./components/Education";
+import Contact from "./components/Contact";
+import RevealObserver from "./components/RevealObserver";
+import { HangingSpider } from "./components/WebArt";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#0a0a0f] selection:bg-violet-500/30">
-      <CursorGlow />
-      <Navbar />
-      
-      <HeroSection />
-      <StartupsSection />
-      <ProjectsSection />
-      <HireMeSection />
-      <ExperienceSection />
-      <ImpactSection />
-      <ContactSection />
-      
-      <Footer />
-    </main>
+    <>
+      <RevealObserver />
+      <Masthead />
+      <HangingSpider />
+      <main>
+        <Hero />
+        <Experience />
+        <Projects />
+        <Skills />
+        <Education />
+        <Contact />
+      </main>
+    </>
   );
 }
